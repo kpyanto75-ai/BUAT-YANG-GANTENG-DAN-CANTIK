@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohon Maaf Lahir Dan Batin - Opet Z</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@200;400;600&family=Playfair+Display:italic,wght@700&display=swap');
+
+        :root {
+            --gold: #FFD700;
+            --silver: #E0E0E0;
+            --dark-bg: #050505;
+            --glow: rgba(255, 215, 0, 0.5);
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: var(--dark-bg);
+            color: white; overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1a1a10 0%, #000 100%);
+            z-index: 0;
+        }
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        /* --- GATE --- */
+        #overlay-gate {
+            position: fixed; inset: 0; z-index: 300;
+            background: black; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; cursor: pointer;
+        }
+        .gate-btn {
+            padding: 15px 40px; border: 1px solid var(--gold); color: var(--gold);
+            font-family: 'Cinzel', serif; letter-spacing: 5px; background: none;
+            cursor: pointer; transition: 0.5s;
+        }
+
+        /* --- GREETING --- */
+        #greeting-screen {
+            position: fixed; inset: 0; z-index: 200;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            background: black; opacity: 0; transition: 1.5s ease;
+        }
+        #greeting-screen h2 {
+            font-family: 'Cinzel', serif; font-size: clamp(1rem, 5vw, 2rem);
+            letter-spacing: 8px; text-align: center; color: var(--gold);
+            text-shadow: 0 0 20px var(--glow); transform: translateY(20px); transition: 1.5s ease;
+        }
+
+        /* --- START SCREEN --- */
+        #start-screen {
+            position: fixed; inset: 0; z-index: 100;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(15px);
+            opacity: 0; transition: 1.5s ease;
+        }
+        .envelope-box { cursor: pointer; text-align: center; }
+        .icon-main { font-size: 90px; filter: drop-shadow(0 0 20px var(--gold)); }
+
+        #loader { display: none; width: 200px; margin-top: 20px; }
+        .bar-outer { width: 100%; height: 2px; background: rgba(255,255,255,0.1); }
+        .bar-inner { width: 0%; height: 100%; background: var(--gold); }
+
+        /* --- MAIN CONTENT --- */
+        #main-content { 
+            text-align: center; z-index: 10; display: none; opacity: 0; 
+            transform: scale(0.9); transition: 2s ease-out; max-width: 85%;
+        }
+        h1 { 
+            font-family: 'Cinzel', serif; font-size: clamp(1.1rem, 5vw, 2.2rem); 
+            margin: 0; letter-spacing: 4px; line-height: 1.4;
+            background: linear-gradient(to bottom, #fff, var(--gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        #typing-text {
+            margin-top: 20px; font-family: 'Playfair Display', serif;
+            font-size: 1.1rem; font-style: italic; color: var(--silver); min-height: 1.5em;
+        }
+
+        .wa-button {
+            display: inline-flex; align-items: center; justify-content: center;
+            margin-top: 30px; padding: 12px 25px; border: 1px solid var(--gold);
+            border-radius: 50px; color: var(--gold); text-decoration: none;
+            font-size: 12px; font-weight: 600; letter-spacing: 2px; transition: 0.4s;
+            backdrop-filter: blur(5px); background: rgba(255, 255, 255, 0.05);
+        }
+        .wa-button:hover { background: var(--gold); color: black; box-shadow: 0 0 30px var(--gold); }
+
+        /* --- CLOSING SECTION --- */
+        #closing-msg {
+            margin-top: 40px; opacity: 0; transition: 2s ease;
+            font-size: 0.85rem; color: var(--silver); line-height: 1.8;
+        }
+
+        .admin-footer {
+            margin-top: 30px; font-size: 9px; opacity: 0.4; letter-spacing: 2px;
+            border-top: 1px solid rgba(255,215,0,0.1); padding-top: 20px;
+        }
+
+        #yt-player { position: absolute; top: -1000px; left: -1000px; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+    <canvas id="canvas"></canvas>
+    <div id="yt-player"></div>
+
+    <div id="overlay-gate" onclick="startEverything()">
+        <button class="gate-btn">OPEN MESSAGE</button>
+    </div>
+
+    <div id="greeting-screen">
+        <h2 id="greeting-text">MOHON MAAF<br>LAHIR & BATIN</h2>
+    </div>
+
+    <div id="start-screen">
+        <div class="envelope-box" onclick="initiateExperience()">
+            <div class="icon-main">🧧</div>
+            <p style="letter-spacing: 5px; font-size: 11px; color: var(--gold); margin-top: 15px;">KLIK UNTUK MEMBUKA</p>
+        </div>
+        <div id="loader">
+            <div class="bar-outer"><div class="bar-inner" id="progress"></div></div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <p style="letter-spacing: 7px; font-size: 10px; color: var(--gold); margin-bottom: 10px;">DEAR MY BESTIE ✨</p>
+        <h1>TEMANKU YANG PALING BAIK,<br>YANG GANTENG & CANTIK...</h1>
+        <div id="typing-text"></div>
+        
+        <a href="https://wa.me/6282324370174?text=Halo%20bestie!%20Ini%20THR%20Minta QRIS%20kamu...%20💸" class="wa-button" target="_blank">
+            KIRIM THR 💸
+        </a>
+
+        <div id="closing-msg">
+            "Semoga rezekimu mengalir deras seperti air terjun,<br>
+            dan kebaikanmu dibalas berlipat ganda oleh Tuhan.<br>
+            Tapi kalau belum transfer, rezekinya macet dikit ya candaa! 😂"<br><br>
+            <span style="color: var(--gold); font-weight: 600;">Luv You, Bestie! ❤️</span>
+        </div>
+
+        <div class="admin-footer">
+            Opet Z <br>
+            <span style="color: var(--gold); display: block; margin-top: 10px; font-size: 10px;">Minta THR-nya yah, Gua Maksa Kontoll !</span>
+        </div>
+    </div>
+
+    <script>
+        let player;
+        let isStarted = false;
+
+        function startEverything() {
+            document.getElementById('overlay-gate').style.display = 'none';
+            if(player) player.playVideo();
+
+            const gs = document.getElementById('greeting-screen');
+            const gt = document.getElementById('greeting-text');
+            gs.style.display = 'flex';
+            setTimeout(() => {
+                gs.style.opacity = '1';
+                gt.style.opacity = '1';
+                gt.style.transform = 'translateY(0)';
+            }, 100);
+
+            setTimeout(() => {
+                gs.style.opacity = '0';
+                setTimeout(() => {
+                    gs.style.display = 'none';
+                    const ss = document.getElementById('start-screen');
+                    ss.style.display = 'flex';
+                    setTimeout(() => ss.style.opacity = '1', 50);
+                }, 1500);
+            }, 4500);
+        }
+
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('yt-player', {
+                videoId: 'zawDTvoXT8k',
+                playerVars: { 'start': 15, 'controls': 0, 'disablekb': 1 },
+                events: { 'onReady': (e) => e.target.setVolume(100) }
+            });
+        }
+
+        function initiateExperience() {
+            document.querySelector('.envelope-box').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+            let p = 0;
+            let interval = setInterval(() => {
+                p += 2;
+                document.getElementById('progress').style.width = p + '%';
+                if(p >= 100) {
+                    clearInterval(interval);
+                    showContent();
+                }
+            }, 40);
+        }
+
+        function showContent() {
+            const ss = document.getElementById('start-screen');
+            ss.style.opacity = '0';
+            setTimeout(() => {
+                ss.style.display = 'none';
+                const main = document.getElementById('main-content');
+                main.style.display = 'block';
+                setTimeout(() => { 
+                    main.style.opacity = '1'; 
+                    main.style.transform = 'scale(1)';
+                    startTyping();
+                }, 100);
+                isStarted = true;
+            }, 1000);
+        }
+
+        function startTyping() {
+            const text = "Bagi THR-nya dong... Jangan sombong ya sama temen sendiri! 😇 Ditunggu notif mutasinya bestie!";
+            let i = 0;
+            const container = document.getElementById('typing-text');
+            function type() {
+                if (i < text.length) {
+                    container.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 60);
+                } else {
+                    // MUNCULKAN CLOSING SETELAH TYPING SELESAI
+                    setTimeout(() => {
+                        document.getElementById('closing-msg').style.opacity = '1';
+                    }, 1000);
+                }
+            }
+            type();
+        }
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function init() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', init); init();
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speed = Math.random() * 2 + 1;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() { this.y += this.speed; if (this.y > canvas.height) this.reset(); }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 215, 0, ${this.opacity})`; ctx.fill();
+            }
+        }
+        for(let i=0; i<60; i++) particles.push(new Particle());
+        function animate() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            if(isStarted) { particles.forEach(p => { p.update(); p.draw(); }); }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
